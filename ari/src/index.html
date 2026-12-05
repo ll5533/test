@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>아리</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    user-select: none;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  }
+
+  #stage {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 84px;
+    height: 76px;
+    margin-left: -42px;
+  }
+
+  #pet {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    transform-origin: 50% 100%;
+    overflow: visible;
+  }
+
+  /* 걸을 때 몸이 살짝 통통 튐 */
+  #stage.walking #pet { animation: waddle 0.42s ease-in-out infinite; }
+  @keyframes waddle {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+    25%      { transform: translateY(-3px) rotate(-3deg) scale(0.98, 1.03); }
+    50%      { transform: translateY(0) rotate(0deg) scale(1.03, 0.97); }
+    75%      { transform: translateY(-3px) rotate(3deg) scale(0.98, 1.03); }
+  }
+  #stage.walking .foot-l { animation: step 0.42s ease-in-out infinite; }
+  #stage.walking .foot-r { animation: step 0.42s ease-in-out infinite 0.21s; }
+  @keyframes step {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-3px); }
+  }
+  .foot-l, .foot-r { transform-box: fill-box; }
+
+  /* 눌렀을 때 폴짝 */
+  #stage.jump #pet { animation: jump 0.7s cubic-bezier(.3,.7,.4,1) 1; }
+  @keyframes jump {
+    0%   { transform: translateY(0) scale(1.12, 0.85); }
+    15%  { transform: translateY(0) scale(1.12, 0.85); }
+    45%  { transform: translateY(-48px) scale(0.92, 1.1); }
+    75%  { transform: translateY(0) scale(1.1, 0.9); }
+    88%  { transform: translateY(-6px) scale(0.98, 1.02); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+
+  /* 메뉴로 말을 걸면 살짝 몸을 흔듦 */
+  #stage.wiggle #pet { animation: wiggle 0.5s ease-in-out 1; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-7deg); }
+    75%      { transform: rotate(7deg); }
+  }
+
+  .eye { transform-box: fill-box; transform-origin: center; transition: transform 0.08s; }
+  .blink .eye { transform: scaleY(0.1); }
+  .pupil { transition: transform 0.12s ease-out; }
+
+  #bubble {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 88px;
+    max-width: 220px;
+    width: max-content;
+    padding: 8px 12px;
+    background: #fff;
+    color: #3a2618;
+    border: 2px solid #ff8a3d;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    word-break: keep-all;
+    box-sizing: border-box;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.9);
+    transform-origin: 50% 100%;
+    transition: opacity 0.18s, transform 0.18s;
+  }
+  #bubble.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  #bubble::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    margin-left: -7px;
+    border: 7px solid transparent;
+    border-bottom: 0;
+    border-top-color: #ff8a3d;
+  }
+</style>
+</head>
+<body>
+  <div id="bubble"></div>
+  <div id="stage">
+    <svg id="pet" viewBox="0 0 100 90" aria-label="아리">
+      <defs>
+        <radialGradient id="body" cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#ffb070"/>
+          <stop offset="60%" stop-color="#ff8a3d"/>
+          <stop offset="100%" stop-color="#f0702a"/>
+        </radialGradient>
+      </defs>
+      <ellipse class="foot-l" cx="34" cy="84" rx="9" ry="5" fill="#e0621c"/>
+      <ellipse class="foot-r" cx="66" cy="84" rx="9" ry="5" fill="#e0621c"/>
+      <path d="M50 12 C78 12 92 34 92 58 C92 77 75 87 50 87 C25 87 8 77 8 58 C8 34 22 12 50 12 Z" fill="url(#body)"/>
+      <ellipse cx="33" cy="28" rx="9" ry="5" fill="#fff" opacity="0.35" transform="rotate(-25 33 28)"/>
+      <ellipse cx="25" cy="63" rx="6" ry="3" fill="#ff4f4f" opacity="0.3"/>
+      <ellipse cx="75" cy="63" rx="6" ry="3" fill="#ff4f4f" opacity="0.3"/>
+      <g id="eyes">
+        <g class="eye">
+          <ellipse cx="37" cy="48" rx="9" ry="11" fill="#fff"/>
+          <g class="pupil"><circle cx="37" cy="49" r="5.2" fill="#2b1a10"/><circle cx="35.3" cy="47" r="1.7" fill="#fff"/></g>
+        </g>
+        <g class="eye">
+          <ellipse cx="63" cy="48" rx="9" ry="11" fill="#fff"/>
+          <g class="pupil"><circle cx="63" cy="49" r="5.2" fill="#2b1a10"/><circle cx="61.3" cy="47" r="1.7" fill="#fff"/></g>
+        </g>
+      </g>
+      <path id="mouth" d="M45 63 Q50 68 55 63" stroke="#7a3410" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <script src="lines.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
